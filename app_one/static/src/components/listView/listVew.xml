@@ -1,0 +1,35 @@
+<templates xml:space="preserve">
+    <t t-name="app_one.ListView">
+        <h1>Properties List</h1>
+
+        <button class="btn btn-primary m-1 p-1" t-on-click="toggleCreateForm">
+            <t t-if="state.showCreateForm">Close</t>
+            <t t-else="">New</t>
+        </button>
+        <t t-if="state.showCreateForm">
+            <FormView onRecordCreated="onRecordCreated" onCancel="toggleCreateForm.bind(this)"/>
+        </t>
+        <div class="custom_list_view">
+          <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Postcode</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+        <tbody>
+                <t t-foreach="state.records" t-as="record" t-key="record.id">
+                    <tr>
+                        <td><t t-esc="record.name"/></td>
+                        <td><t t-esc="record.postcode"/></td>
+                        <td><t t-esc="record.date_availability"/></td>
+                        <td><button class="btn btn-danger" t-on-click="deleteRecord.bind(this,record.id)">Delete</button></td>
+                    </tr>
+                /</t>
+        /</tbody>
+            </table>
+        </div>
+        
+    </t>
+</templates>

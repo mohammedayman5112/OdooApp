@@ -1,0 +1,166 @@
+<odoo>
+    <record id="property_view_tree" model="ir.ui.view">
+        <field name="name">property tree</field>
+        <field name="model">property</field>
+        <field name="arch" type="xml">
+            <tree class="header_custom" decoration-danger="(isLate)" multi_edit="1" create="1" edit="1" delete="1">
+                <header>
+                    <button name="property_xlsx_report" type="object" class="btn-primary" string="Print Excel Sheet"/>
+
+                </header>
+                <field name="name"/>
+                <field name="postcode"/>
+                <field name="e_price"/>
+                <field name="s_price"/>
+                <field name="diff"/>
+                <field name="expected_selling_date"/>
+                <field name="isLate" invisible="1"/>
+                <field name="date_availability"/>
+                <field name="garden"/>
+                <field name="owner_id"/>
+                <field name="owner_phone"/>
+                <field name="active"/>
+                
+
+            </tree>
+        </field>
+
+    </record>
+    <record id="property_view_form" model="ir.ui.view">
+        <field name="name">property Form</field>
+        <field name="model">property</field>
+        <field name="arch" type="xml">
+            <form create="1" edit="1" delete="1">
+                <sheet>
+                    <div name="button_box" class="oe_button+box">
+                        <button name="action_open_related_owner"
+                                type="object" icon="fa-user" string="Owner"
+                                invisible="not owner_id"/>
+                    </div>
+                    <header>
+                        <field name="state" widget="statusbar"/>
+                        <widget name="web_ribbon" title="sold" bg_color="text-bg-success" invisible="state != 'sold'"/>
+                        <button name="action_draft" type="object" class="btn-primary" string="Set To Draft" invisible="state == 'draft'" />
+                        <button name="action_pending" type="object" class="btn-secondary" string="Pending" invisible="state != 'draft'" />
+                        <button name="action_sold" type="object" class="btn-success" string="Sold" invisible="state != 'pending'" />
+                        <button name="get_properties" type="object" class="btn-primary" string="Test Endpoint"/>
+                    </header>
+                    <group>
+                        <group>
+                            <field name="ref"/>
+                            <field name="name" readonly="state == 'closed'"/>
+                            <field name="postcode" readonly="state == 'closed'"/>
+                            <field name="e_price" readonly="state == 'closed'"/>
+                            <field name="s_price" readonly="state == 'closed'"/>
+                            <field name="diff" readonly="state == 'closed'"/>
+                            <field name="garden" readonly="state == 'closed'"/>
+                            <field name="date_availability" readonly="state == 'closed'"/>
+                            <field name="expected_selling_date" readonly="state == 'closed'"/>
+                            <field name="isLate" readonly="state == 'closed'"/>
+                        </group>
+                        <group>
+                            <field name="garden_orientation" readonly="state == 'closed'"/>
+                            <field name="garage" readonly="state == 'closed'"/>
+                            <field name="bedrooms" readonly="state == 'closed'"/>
+                            <field name="owner_id" readonly="state == 'closed'"/>
+                            <field name="owner_phone" readonly="state == 'closed'"/>
+                            <field name="active" readonly="state == 'closed'"/>
+                        </group>
+                            
+                    </group>
+                    <notebook>
+                        <page string="Bedrooms">
+                            <field name="property_line_ids">
+                                <tree editable="bottom">
+                                    <field name="description"/>
+                                    <field name="area"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+
+    </record>
+    <record id="property_view_search" model="ir.ui.view">
+        <field name="name">property Search</field>
+        <field name="model">property</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="postcode"/>
+                <filter name="is_garden" string="With Garden" domain="[('garden','=',True)]" />
+
+                <filter name="group_garden" string="Garden" context="{'group_by': 'garden'}" />
+
+            </search>
+        </field>
+
+    </record>
+
+    <record id="property_action" model="ir.actions.act_window">
+        <field name="name">Property</field>
+        <field name="res_model">property</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="property_closed_server_action" model="ir.actions.server">
+        <field name="name">Closed</field>
+        <field name="model_id" ref="model_property"/>
+        <field name="binding_model_id" ref="model_property"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = records.action_closed()
+        </field>
+    </record>
+    <record id="property_change_state_server_action" model="ir.actions.server">
+        <field name="name">Change State</field>
+        <field name="model_id" ref="model_property"/>
+        <field name="binding_model_id" ref="model_property"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = records.action_open_change_state()
+        </field>
+    </record>
+
+    <record id="check_selling_date_cron" model="ir.cron">
+        <field name="name">Property: Check selling date</field>
+        <field name="model_id" ref="model_property"/>
+        <field name="state">code</field>
+        <field name="code">model.check_expected_selling_date()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="active">True</field>
+    </record>
+
+
+    <menuitem
+        id="property_menu_item"
+        name="Properties"
+        parent="propertires_menu"
+        action="property_action"
+    
+    />
+
+    <record id="list_view_action" model="ir.actions.client">
+        <field name="name">Properties List View</field>
+        <field name="tag">app_one.action_list_view</field>
+    </record>
+
+    <menuitem
+        id="property_list_view_menu_item"
+        name="Properties OWL"
+        parent="propertires_menu"
+        action="list_view_action"
+
+    />
+
+</odoo>

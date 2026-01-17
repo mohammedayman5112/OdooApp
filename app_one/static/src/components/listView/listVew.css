@@ -1,0 +1,14 @@
+.custom_list_view table {
+    width: 100%;
+    border-radius: 12px;
+    background: white;
+}
+
+.custom_list_view thead {
+    background: #0f172a;
+    color: white;
+}
+
+.custom_list_view tbody tr:hover {
+    background: #f1f5f9;
+}

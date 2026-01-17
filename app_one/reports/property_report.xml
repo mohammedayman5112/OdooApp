@@ -1,0 +1,81 @@
+<odoo>
+    <record id="property_report" model="ir.actions.report">
+        <field name="name">Property Report</field>
+        <field name="model">property</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="binding_model_id" ref="model_property"/>
+        <field name="binding_type">report</field>
+        <field name="report_name">app_one.property_report_template</field>
+    </record>
+    <template id="property_report_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-foreach="docs" t-as="rec">
+                    <h1 style="font-family:'Oswald';">Property Report</h1>
+                    <style>
+                        .print-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 12px;
+                            color: #000;
+                        }
+                        
+                        .print-table th,
+                        .print-table td {
+                            border: 1px solid #000;
+                            padding: 6px 8px;
+                            text-align: center;
+                            vertical-align: middle;
+                        }
+                        
+                        .print-table th {
+                            background-color: #f2f2f2;
+                            font-weight: bold;
+                        }
+                        
+                        .print-table tbody tr:nth-child(even) {
+                            background-color: #fafafa;
+                        }
+                        
+                        .print-table .total {
+                            font-weight: bold;
+                            background-color: #e6e6e6;
+                        }
+                        
+                        .print-table .text-right {
+                            text-align: right;
+                        }
+                        
+                        .print-table tr {
+                            page-break-inside: avoid;
+                        }
+                        </style>
+                    <table class="print-table">
+                        <thead>
+                            <th colspan="4">General Information</th>
+                        </thead>
+                        <tbody>
+                            <td>Name</td>
+                            <td><t t-esc="rec.name"/></td>
+                            <td>Name</td>
+                            <td><t t-esc="rec.postcode"/></td>
+                        </tbody>
+                        <thead>
+                            <th colspan="4">Additional Information</th>
+                        </thead>
+                        <tbody>
+                            <td>Owner</td>
+                            <td><span t-field="rec.owner_id"/></td>
+                            <td>Name</td>
+                            <td><span t-field="rec.owner_phone"/></td>
+                        </tbody>
+        
+                    </table>
+                    <br/>
+            </t>
+    </t>
+
+        </t>
+
+    </template>
+</odoo>
